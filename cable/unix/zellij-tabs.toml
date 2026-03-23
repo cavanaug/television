@@ -1,0 +1,22 @@
+[metadata]
+name = "zellij-tabs"
+description = "List and switch between Zellij tabs"
+requirements = ["zellij", "awk"]
+
+[source]
+command = '''zellij list-sessions --no-formatting | sed '/(EXITED/d' | cut -d' ' -f1 | while IFS= read -r session; do zellij --session "$session" action query-tab-names 2>/dev/null | awk -v s="$session" '{print s "\t" NR "\t" $0}'; done'''
+display = "{split:\\t:0}:{split:\\t:1} - {split:\\t:2}"
+output = "{split:\\t:0}:{split:\\t:1}"
+
+[preview]
+command = "zellij --session '{split:\\t:0}' action list-clients 2>/dev/null || echo 'No preview available'"
+
+[actions.select]
+description = "Switch to the selected tab"
+command = "zellij --session '{split:\\t:0}' action go-to-tab '{split:\\t:1}'"
+mode = "execute"
+
+[actions.close]
+description = "Close the selected tab"
+command = "zellij --session '{split:\\t:0}' action go-to-tab '{split:\\t:1}' && zellij --session '{split:\\t:0}' action close-tab"
+mode = "fork"

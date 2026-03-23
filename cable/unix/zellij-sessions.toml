@@ -1,0 +1,22 @@
+[metadata]
+name = "zellij-sessions"
+description = "List and manage Zellij sessions"
+requirements = ["zellij", "awk"]
+
+[source]
+command = "zellij list-sessions --no-formatting | awk '{name=$1; status=\"active\"; if(index($0, \"(EXITED\") > 0) status=\"exited\"; print name \"\\t\" status \"\\t\" $0}'"
+display = "{split:\\t:0} ({split:\\t:1})"
+output = "{split:\\t:0}"
+
+[preview]
+command = "if [ '{split:\\t:1}' = 'active' ]; then zellij --session '{split:\\t:0}' action query-tab-names | awk '{print NR \"\\t\" $0}'; else echo 'No preview available (session is exited)'; fi"
+
+[actions.attach]
+description = "Attach to the selected session"
+command = "zellij attach '{split:\\t:0}'"
+mode = "execute"
+
+[actions.kill]
+description = "Kill the selected session"
+command = "zellij kill-session '{split:\\t:0}'"
+mode = "fork"
