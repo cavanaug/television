@@ -1,0 +1,27 @@
+[metadata]
+name = "hg-branches"
+description = "A channel to select from Mercurial named branches"
+requirements = ["hg"]
+
+[source]
+command = "hg --config ui.relative-paths=false branches -T '{branch} {if(closed, \"closed\", \"open\")} {rev}:{node|short}\\n'"
+output = "{split: :0}"
+no_sort = true
+frecency = false
+
+[preview]
+command = "hg --config ui.relative-paths=false log -G -l 30 -b '{split: :0}' --color=always"
+
+[keybindings]
+enter = "actions:update"
+ctrl-m = "actions:merge"
+
+[actions.update]
+description = "Update to the selected branch"
+command = "hg --config ui.relative-paths=false update '{split: :0}'"
+mode = "execute"
+
+[actions.merge]
+description = "Merge selected branch into current working directory"
+command = "hg --config ui.relative-paths=false merge '{split: :0}'"
+mode = "execute"

@@ -1,0 +1,17 @@
+[metadata]
+name = "hg-sync"
+description = "Browse incoming/outgoing Mercurial changesets with diff preview"
+requirements = ["hg"]
+
+[source]
+command = "eco=0; hg --config ui.relative-paths=false outgoing -q -T 'out\\t{node}\\t{node|short}\\t{desc|firstline}\\t{date|age}\\t{author|person}\\n' || eco=$?; if [ \"$eco\" -eq 1 ]; then printf 'out\\t__no_changes__\\t-\\tNo outgoing changes\\t-\\t-\\n'; elif [ \"$eco\" -ne 0 ]; then exit \"$eco\"; fi; eci=0; hg --config ui.relative-paths=false incoming -q -T 'in\\t{node}\\t{node|short}\\t{desc|firstline}\\t{date|age}\\t{author|person}\\n' || eci=$?; if [ \"$eci\" -eq 1 ]; then printf 'in\\t__no_changes__\\t-\\tNo incoming changes\\t-\\t-\\n'; elif [ \"$eci\" -ne 0 ]; then exit \"$eci\"; fi"
+display = "[{split:\t:0}] {split:\t:2} {split:\t:3} {split:\t:4} <{split:\t:5}>"
+output = "{split:\t:1}"
+no_sort = true
+frecency = false
+
+[preview]
+command = "if [ '{split:\t:1}' = '__no_changes__' ]; then if [ '{split:\t:0}' = 'out' ]; then printf 'No outgoing changes for this path.\\n'; else printf 'No incoming changes for this path.\\n'; fi; else hg --config ui.relative-paths=false log -p -r '{split:\t:1}' --color=always; fi"
+
+[ui]
+layout = "portrait"

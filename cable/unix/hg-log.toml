@@ -1,0 +1,34 @@
+[metadata]
+name = "hg-log"
+description = "A channel to select from Mercurial log entries"
+requirements = ["hg"]
+
+[source]
+command = "hg --config ui.relative-paths=false log -l 400 -T '{label(\"changeset.{phase}\", \"{rev}:{node|short}\")} {desc|firstline} {date|age} <{author|person}>\\n' --color=always"
+output = "{strip_ansi|split: :0}"
+ansi = true
+no_sort = true
+frecency = false
+
+[preview]
+command = "hg --config ui.relative-paths=false log -p -l 1 -r '{strip_ansi|split: :0}' --color=always"
+
+[keybindings]
+ctrl-g = "actions:graft"
+ctrl-b = "actions:backout"
+ctrl-o = "actions:update"
+
+[actions.graft]
+description = "Graft the selected changeset"
+command = "hg --config ui.relative-paths=false graft '{strip_ansi|split: :0}'"
+mode = "execute"
+
+[actions.backout]
+description = "Backout the selected changeset"
+command = "hg --config ui.relative-paths=false backout -r '{strip_ansi|split: :0}'"
+mode = "execute"
+
+[actions.update]
+description = "Update to the selected changeset"
+command = "hg --config ui.relative-paths=false update '{strip_ansi|split: :0}'"
+mode = "execute"

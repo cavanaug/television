@@ -1,0 +1,30 @@
+[metadata]
+name = "hg-diff"
+description = "A channel to select files from Mercurial working changes"
+requirements = ["hg"]
+
+[source]
+command = "root=\"$(hg --config ui.relative-paths=false root)\" && hg --cwd \"$root\" --config ui.relative-paths=false status -mardu -T '{status}\\t{path|basename}\\t{path}\\n'"
+display = "{split:\\t:0} {split:\\t:1}"
+output = "{split:\\t:2}"
+
+[preview]
+command = "root=\"$(hg --config ui.relative-paths=false root)\" && file='{split:\\t:2}' && abs=\"$root/$file\" && if [ '{split:\\t:0}' = '?' ]; then if [ -f \"$abs\" ]; then if command -v bat >/dev/null 2>&1; then bat -n --color=always \"$abs\"; else cat \"$abs\"; fi; else printf 'Untracked path does not exist: %s\\n' \"$abs\"; fi; elif [ '{split:\\t:0}' = '!' ]; then printf 'Missing file on disk: %s\\n\\nLast tracked content:\\n\\n' \"$file\"; hg --cwd \"$root\" --config ui.relative-paths=false cat -- \"$file\"; else hg --cwd \"$root\" --config ui.relative-paths=false diff --color=always -- \"$file\"; fi"
+
+[ui]
+layout = "portrait"
+
+[keybindings]
+ctrl-r = "actions:revert"
+ctrl-e = "actions:edit"
+
+[actions.revert]
+description = "Revert changes in the selected file"
+command = "root=\"$(hg --config ui.relative-paths=false root)\" && hg --cwd \"$root\" --config ui.relative-paths=false revert '{split:\\t:2}'"
+mode = "fork"
+
+[actions.edit]
+description = "Open the selected file in editor"
+command = "root=\"$(hg --config ui.relative-paths=false root)\" && ${EDITOR:-vim} \"$root/{split:\\t:2}\""
+shell = "bash"
+mode = "execute"
